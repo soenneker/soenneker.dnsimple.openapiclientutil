@@ -16,17 +16,16 @@ namespace Soenneker.DNSimple.OpenApiClientUtil;
 public sealed class DNSimpleOpenApiClientUtil : IDNSimpleOpenApiClientUtil
 {
     private readonly AsyncSingleton<DNSimpleOpenApiClient> _client;
-    private readonly IDNSimpleClientUtil _httpClientUtil;
 
     public DNSimpleOpenApiClientUtil(IDNSimpleClientUtil httpClientUtil, IConfiguration configuration)
     {
-        _httpClientUtil = httpClientUtil;
-        _client = new AsyncSingleton<DNSimpleOpenApiClient>(CreateClient);
+        _client = new AsyncSingleton<DNSimpleOpenApiClient>(httpClientUtil, CreateClient);
     }
 
-    private async ValueTask<DNSimpleOpenApiClient> CreateClient(CancellationToken token)
+    private static async ValueTask<DNSimpleOpenApiClient> CreateClient(object state, CancellationToken token)
     {
-        HttpClient httpClient = await _httpClientUtil.Get(token).NoSync();
+        var httpClientUtil = (IDNSimpleClientUtil)state;
+        HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
 
         var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
 
