@@ -15,6 +15,7 @@ namespace Soenneker.DNSimple.OpenApiClientUtil;
 /// <inheritdoc cref="IDNSimpleOpenApiClientUtil" />
 public sealed class DNSimpleOpenApiClientUtil : IDNSimpleOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<DNSimpleOpenApiClient> _client;
 
     public DNSimpleOpenApiClientUtil(IDNSimpleClientUtil httpClientUtil, IConfiguration configuration)
@@ -27,7 +28,7 @@ public sealed class DNSimpleOpenApiClientUtil : IDNSimpleOpenApiClientUtil
         var httpClientUtil = (IDNSimpleClientUtil)state;
         HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
 
-        var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+        var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
         return new DNSimpleOpenApiClient(requestAdapter);
     }
